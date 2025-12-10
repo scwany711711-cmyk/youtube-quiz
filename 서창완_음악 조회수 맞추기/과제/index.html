@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>유튜브 조회수 2지선다 퀴즈</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-color: #050509;
+      color: #f5f5f5;
+      line-height: 1.5;
+    }
+
+    a {
+      color: #ff4b4b;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    header {
+      background: #06060a;
+      border-bottom: 1px solid #222;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header .inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 20px;
+    }
+
+    header span {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 10px;
+    }
+
+    nav li a {
+      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #333;
+      background: #111118;
+      transition: background 0.15s ease, color 0.15s ease, border 0.15s ease;
+    }
+
+    nav li a:hover {
+      background: #ff4b4b;
+      border-color: #ff4b4b;
+      color: #fff;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #222635, #111118);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+      border: 1px solid #27273a;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #a6a6c5;
+      margin-bottom: 14px;
+    }
+
+    /* ==== 퀴즈 영역 ==== */
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .song-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    article.song-card {
+      background: #161623;
+      border-radius: 16px;
+      padding: 10px;
+      border: 1px solid #30304a;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.12s ease,
+        border 0.12s ease, background 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .song-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+      background: #1d1d30;
+    }
+
+    .song-card.correct {
+      border-color: #35d37f;
+      box-shadow: 0 0 0 2px rgba(53, 211, 127, 0.5);
+    }
+
+    .song-card.wrong {
+      border-color: #ff5f5f;
+      box-shadow: 0 0 0 2px rgba(255, 95, 95, 0.6);
+    }
+
+    .song-label {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5a5c8;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .song-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.18s ease;
+    }
+
+    .song-card:hover .song-thumb {
+      transform: scale(1.03);
+    }
+
+    .song-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .song-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .song-artist {
+      font-size: 13px;
+      color: #b6b6dd;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #3a3a5a;
+      color: #c6c6ff;
+    }
+
+    .feedback {
+      min-height: 40px;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .feedback.correct {
+      color: #9dffb0;
+    }
+
+    .feedback.wrong {
+      color: #ff9c9c;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #ff4b4b;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(255, 75, 75, 0.5);
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+        background 0.12s ease;
+    }
+
+    .btn.secondary {
+      background: #26263a;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(255, 75, 75, 0.7);
+    }
+
+    .btn.secondary:hover {
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.8);
+      background: #30304a;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    /* 점수 테이블 */
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .score-table thead {
+      background: #19192a;
+    }
+
+    .score-table th,
+    .score-table td {
+      border: 1px solid #33344a;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .score-table tbody tr:nth-child(2n) {
+      background: #15151f;
+    }
+
+    /* 설명 영역 */
+    #howto ul,
+    #howto ol {
+      margin-top: 8px;
+      margin-left: 18px;
+      font-size: 14px;
+    }
+
+    #howto li {
+      margin-bottom: 4px;
+    }
+
+    #howto ol li:nth-child(2n) {
+      color: #ffb6b6;
+    }
+
+    #about .info {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    #about .highlight {
+      color: #ffd27f;
+      font-weight: 500;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #777799;
+      padding: 16px 0 24px;
+      border-top: 1px solid #202030;
+      background: #06060a;
+    }
+
+    footer span {
+      display: block;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <div>
+        <h1>유튜브 조회수 2지선다 퀴즈 🎵</h1>
+        <span>썸네일 위에 마우스를 올리면 10초 미리듣기가 재생됩니다.</span>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#quiz-section">퀴즈</a></li>
+          <li><a href="#howto">방법</a></li>
+          <li><a href="#about">과제</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====== QUIZ SECTION ====== -->
+    <section id="quiz-section" class="card">
+      <h2>문제 영역</h2>
+      <p class="subtitle">
+        두 썸네일 중에서 <b>유튜브 조회수</b>가 더 높은 곡을 클릭하세요.<br />
+        (마우스를 올리면 최대 10초 동안 미리듣기가 재생됩니다.)
+      </p>
+
+      <div class="song-grid">
+        <!-- A 카드 -->
+        <article class="song-card" id="cardA" data-choice="A">
+          <div class="song-label">A번</div>
+          <div class="thumb-wrap">
+            <img id="thumbA" class="song-thumb" src="img/song1.jpg" alt="A번 썸네일" />
+          </div>
+          <div class="song-info">
+            <div class="song-title" id="titleA">-</div>
+            <div class="song-artist" id="artistA">-</div>
+            <div class="tag-row">
+              <span class="tag" id="tagA">태그</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- B 카드 -->
+        <article class="song-card" id="cardB" data-choice="B">
+          <div class="song-label">B번</div>
+          <div class="thumb-wrap">
+            <img id="thumbB" class="song-thumb" src="img/song2.jpg" alt="B번 썸네일" />
+          </div>
+          <div class="song-info">
+            <div class="song-title" id="titleB">-</div>
+            <div class="song-artist" id="artistB">-</div>
+            <div class="tag-row">
+              <span class="tag" id="tagB">태그</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="button-row">
+        <button type="button" id="next-btn" class="btn secondary">
+          다음 문제
+        </button>
+        <button type="button" id="reset-btn" class="btn">
+          점수 초기화
+        </button>
+        <!-- 새로 추가: 사운드 활성화 버튼 -->
+        <button type="button" id="sound-btn" class="btn secondary">
+          사운드 활성화
+        </button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>맞힌 문제 수</th>
+            <th>전체 문제 수</th>
+            <th>정답률</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="score">0</td>
+            <td id="total">0</td>
+            <td id="rate">0%</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ====== HOW TO SECTION ====== -->
+    <section id="howto" class="card">
+      <h2>플레이 방법</h2>
+      <p>게임 진행 방법:</p>
+      <ul>
+        <li>각 문제에서 두 곡의 썸네일이 A, B로 제시됩니다.</li>
+        <li>썸네일 위에 마우스를 올리면 해당 곡의 미리듣기가 최대 10초 재생됩니다.</li>
+        <li>둘 중에서 유튜브 조회수가 더 높다고 생각하는 썸네일을 클릭합니다.</li>
+        <li>클릭과 동시에 정답 여부와 실제 조회수가 표시됩니다.</li>
+        <li>다음 문제 버튼을 눌러 새로운 조합으로 계속 풀 수 있습니다.</li>
+      </ul>
+
+      <p style="margin-top: 10px;">간단한 규칙:</p>
+      <ol>
+        <li>문제를 한 번 클릭하면 그 문제는 다시 채점되지 않습니다.</li>
+        <li>점수 초기화 버튼으로 언제든지 점수를 0으로 되돌릴 수 있습니다.</li>
+        <li>모든 데이터는 자바스크립트 배열에 미리 저장된 조회수를 사용합니다.</li>
+      </ol>
+    </section>
+
+    <!-- ====== ABOUT SECTION ====== -->
+    <section id="about" class="card">
+      <h2>과제 설명</h2>
+      <p class="info">
+        이 페이지는 <span class="highlight">HTML5, CSS3, JavaScript</span>를 이용해 만든
+        “유튜브 조회수 2지선다 퀴즈”입니다.
+      </p>
+      <p class="info">
+        시맨틱 태그(<code>header</code>, <code>nav</code>, <code>section</code>,
+        <code>article</code>, <code>footer</code>)와 다양한 CSS 선택자를 사용해
+        다크 모드 스타일로 구성했습니다.
+      </p>
+      <p class="info">
+        각 곡에는 썸네일 이미지와 오디오 미리듣기 파일을 연결하여, 마우스를 올렸을 때
+        최대 10초 동안 자동 재생되도록 구현했습니다.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div>웹 프로그래밍 과제용 예제 페이지</div>
+    <span>작성자: (여기에 학번 / 이름)</span>
+  </footer>
+
+  <script>
+    // ===== 1. 노래 데이터 (조회수 단위: 회) =====
+    const songs = [
+      {
+        id: 1,
+        title: "다 해줬잖아 (feat.전재학)",
+        artist: "신창섭",
+        tag: "메이플",
+        views: 13_790_000,
+        thumb: "img/song1.jpg",
+        audio: "audio/song1.mp3",
+      },
+      {
+        id: 2,
+        title: "억울하다 억울해",
+        artist: "신창섭",
+        tag: "메이플",
+        views: 2_720_000,
+        thumb: "img/song2.jpg",
+        audio: "audio/song2.mp3",
+      },
+      {
+        id: 3,
+        title: "바로 리부트 정상화",
+        artist: "신창섭",
+        tag: "리부트",
+        views: 18_620_000,
+        thumb: "img/song3.jpg",
+        audio: "audio/song3.mp3",
+      },
+      {
+        id: 4,
+        title: "골든",
+        artist: "디렉터스",
+        tag: "골든",
+        views: 3_158_000, // 1/10로 조정
+        thumb: "img/song4.jpg",
+        audio: "audio/song4.mp3",
+      },
+      {
+        id: 5,
+        title: "따잇",
+        artist: "메벤남",
+        tag: "밈",
+        views: 1_400_000,
+        thumb: "img/song5.jpg",
+        audio: "audio/song5.mp3",
+      },
+      {
+        id: 6,
+        title: "이기적인 놈, 메이플이 망해도 좋다",
+        artist: "메벤남",
+        tag: "밈",
+        views: 1_480_000,
+        thumb: "img/song6.jpg",
+        audio: "audio/song6.mp3",
+      },
+      {
+        id: 7,
+        title: "봇이지 뭐",
+        artist: "신창섭",
+        tag: "라이브",
+        views: 3_340_000,
+        thumb: "img/song7.jpg",
+        audio: "audio/song7.mp3",
+      },
+      {
+        id: 8,
+        title: "쌀다팜",
+        artist: "쌀사자 보이즈",
+        tag: "쌀자 보이즈",
+        views: 8_550_000,
+        thumb: "img/song8.jpg",
+        audio: "audio/song8.mp3",
+      },
+      {
+        id: 9,
+        title: "유어 디렉터 (Your Idol)",
+        artist: "쌀사자 보이즈",
+        tag: "쌀자 보이즈",
+        views: 2_780_000,
+        thumb: "img/song9.jpg",
+        audio: "audio/song9.mp3",
+      },
+    ];
+
+    // ===== 2. DOM 요소 =====
+    const cardA = document.getElementById("cardA");
+    const cardB = document.getElementById("cardB");
+    const thumbA = document.getElementById("thumbA");
+    const thumbB = document.getElementById("thumbB");
+    const titleA = document.getElementById("titleA");
+    const titleB = document.getElementById("titleB");
+    const artistA = document.getElementById("artistA");
+    const artistB = document.getElementById("artistB");
+    const tagA = document.getElementById("tagA");
+    const tagB = document.getElementById("tagB");
+
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const soundBtn = document.getElementById("sound-btn");
+
+    const scoreEl = document.getElementById("score");
+    const totalEl = document.getElementById("total");
+    const rateEl = document.getElementById("rate");
+
+    let currentAIndex = 0;
+    let currentBIndex = 1;
+    let score = 0;
+    let total = 0;
+    let answered = false;
+
+    // ===== 3. 오디오 관련 =====
+    let audioA = new Audio();
+    let audioB = new Audio();
+    let previewTimerA = null;
+    let previewTimerB = null;
+
+    // 새로 추가: 사운드 활성화 여부
+    let audioReady = false;
+
+    function stopPreviewA() {
+      if (previewTimerA) {
+        clearTimeout(previewTimerA);
+        previewTimerA = null;
+      }
+      audioA.pause();
+      audioA.currentTime = 0;
+    }
+
+    function stopPreviewB() {
+      if (previewTimerB) {
+        clearTimeout(previewTimerB);
+        previewTimerB = null;
+      }
+      audioB.pause();
+      audioB.currentTime = 0;
+    }
+
+    function stopAllPreview() {
+      stopPreviewA();
+      stopPreviewB();
+    }
+
+    function playPreview(card) {
+      // 브라우저 자동재생 정책 때문에, 사운드 활성화 전에 호출되면 재생하지 않음
+      if (!audioReady) return;
+
+      const PREVIEW_LENGTH_MS = 10000; // 10초
+
+      if (card === "A") {
+        const songA = songs[currentAIndex];
+        if (!songA.audio) return;
+        stopPreviewA(); // 혹시 재생 중이면 초기화
+        audioA.src = songA.audio;
+        audioA.currentTime = 0;
+        audioA.play().catch(() => {});
+        previewTimerA = setTimeout(() => {
+          stopPreviewA();
+        }, PREVIEW_LENGTH_MS);
+      } else {
+        const songB = songs[currentBIndex];
+        if (!songB.audio) return;
+        stopPreviewB();
+        audioB.src = songB.audio;
+        audioB.currentTime = 0;
+        audioB.play().catch(() => {});
+        previewTimerB = setTimeout(() => {
+          stopPreviewB();
+        }, PREVIEW_LENGTH_MS);
+      }
+    }
+
+    // ===== 4. 문제 / 점수 관련 함수 =====
+    function getRandomIndices() {
+      const len = songs.length;
+      let a = Math.floor(Math.random() * len);
+      let b = Math.floor(Math.random() * len);
+      while (b === a) {
+        b = Math.floor(Math.random() * len);
+      }
+      return [a, b];
+    }
+
+    function renderQuestion() {
+      const [a, b] = getRandomIndices();
+      currentAIndex = a;
+      currentBIndex = b;
+      answered = false;
+
+      const songA = songs[a];
+      const songB = songs[b];
+
+      stopAllPreview();
+
+      cardA.classList.remove("correct", "wrong");
+      cardB.classList.remove("correct", "wrong");
+
+      thumbA.src = songA.thumb;
+      thumbB.src = songB.thumb;
+
+      titleA.textContent = songA.title;
+      artistA.textContent = songA.artist;
+      tagA.textContent = songA.tag;
+
+      titleB.textContent = songB.title;
+      artistB.textContent = songB.artist;
+      tagB.textContent = songB.tag;
+
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+    }
+
+    function updateScoreBoard() {
+      scoreEl.textContent = score;
+      totalEl.textContent = total;
+      const rate = total === 0 ? 0 : Math.round((score / total) * 100);
+      rateEl.textContent = rate + "%";
+    }
+
+    function checkAnswer(choice) {
+      if (answered) return;
+      stopAllPreview();
+
+      const songA = songs[currentAIndex];
+      const songB = songs[currentBIndex];
+
+      const correct =
+        songA.views === songB.views
+          ? null
+          : songA.views > songB.views
+          ? "A"
+          : "B";
+
+      answered = true;
+      total += 1;
+
+      if (correct === "A") {
+        cardA.classList.add("correct");
+        cardB.classList.add("wrong");
+      } else if (correct === "B") {
+        cardB.classList.add("correct");
+        cardA.classList.add("wrong");
+      }
+
+      if (correct === null) {
+        feedbackEl.textContent =
+          "두 곡의 조회수가 같은 것으로 설정되어 있습니다. 보너스 문제! " +
+          `A: ${songA.views.toLocaleString()}회,  B: ${songB.views.toLocaleString()}회`;
+        feedbackEl.className = "feedback";
+      } else if (choice === correct) {
+        score += 1;
+        feedbackEl.textContent =
+          "정답! 🎉  " +
+          `A: ${songA.views.toLocaleString()}회,  B: ${songB.views.toLocaleString()}회`;
+        feedbackEl.className = "feedback correct";
+      } else {
+        feedbackEl.textContent =
+          "아쉽지만 오답 😢  정답은 " +
+          correct +
+          "번입니다. " +
+          `A: ${songA.views.toLocaleString()}회,  B: ${songB.views.toLocaleString()}회`;
+        feedbackEl.className = "feedback wrong";
+      }
+
+      updateScoreBoard();
+    }
+
+    // ===== 5. 이벤트 =====
+    cardA.addEventListener("click", function () {
+      checkAnswer("A");
+    });
+
+    cardB.addEventListener("click", function () {
+      checkAnswer("B");
+    });
+
+    cardA.addEventListener("mouseenter", function () {
+      if (!answered) playPreview("A");
+    });
+    cardA.addEventListener("mouseleave", function () {
+      stopPreviewA();
+    });
+
+    cardB.addEventListener("mouseenter", function () {
+      if (!answered) playPreview("B");
+    });
+    cardB.addEventListener("mouseleave", function () {
+      stopPreviewB();
+    });
+
+    nextBtn.addEventListener("click", function () {
+      renderQuestion();
+    });
+
+    resetBtn.addEventListener("click", function () {
+      score = 0;
+      total = 0;
+      stopAllPreview();
+      updateScoreBoard();
+      renderQuestion();
+    });
+
+    // 새로 추가: 사운드 활성화 버튼 이벤트
+    soundBtn.addEventListener("click", function () {
+      const test = new Audio(songs[0].audio);
+      test.volume = 0; // 안 들리게 0으로
+      test.play().then(() => {
+        test.pause();
+        test.currentTime = 0;
+        audioReady = true;
+        feedbackEl.textContent =
+          "사운드가 활성화되었습니다. 이제 썸네일 위에 마우스를 올리면 미리듣기가 재생됩니다.";
+        feedbackEl.className = "feedback";
+      }).catch(() => {
+        feedbackEl.textContent =
+          "브라우저에서 소리 자동재생을 막고 있습니다. 사이트 소리 설정을 확인해 주세요.";
+        feedbackEl.className = "feedback wrong";
+      });
+    });
+
+    // ===== 6. 초기 로딩 =====
+    renderQuestion();
+    updateScoreBoard();
+  </script>
+</body>
+</html>
